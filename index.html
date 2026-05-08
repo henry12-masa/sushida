@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🍣 回転寿司タイピングゲーム</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:"Yu Gothic",sans-serif;
+  background:linear-gradient(#fff8e7,#ffd7a8);
+}
+
+/* =========================
+   ゲーム全体
+========================= */
+
+.game{
+  position:relative;
+  width:100vw;
+  height:100vh;
+}
+
+/* =========================
+   ヘッダー
+========================= */
+
+.header{
+  position:absolute;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  z-index:10;
+}
+
+.header h1{
+  margin:0;
+  font-size:38px;
+}
+
+.info{
+  margin-top:8px;
+  font-size:22px;
+  font-weight:bold;
+}
+
+/* =========================
+   スコア
+========================= */
+
+.counter{
+  position:absolute;
+  top:20px;
+  left:20px;
+
+  background:white;
+
+  padding:15px 20px;
+
+  border-radius:18px;
+
+  font-size:20px;
+  font-weight:bold;
+
+  box-shadow:0 5px 0 #dba45d;
+
+  z-index:20;
+}
+
+/* =========================
+   右上広告
+========================= */
+
+.top-ad{
+  position:absolute;
+
+  top:20px;
+  right:20px;
+
+  width:320px;
+  height:100px;
+
+  background:white;
+
+  border-radius:18px;
+
+  box-shadow:0 6px 18px rgba(0,0,0,0.15);
+
+  z-index:30;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  font-size:20px;
+  font-weight:bold;
+
+  color:#999;
+}
+
+.ad-label{
+  position:absolute;
+
+  top:8px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  font-size:11px;
+
+  color:#777;
+}
+
+/* =========================
+   店
+========================= */
+
+.shop{
+  position:absolute;
+  bottom:250px;
+
+  width:100%;
+  height:180px;
+
+  background:#b43f2b;
+
+  border-top:12px solid #7d281b;
+}
+
+/* =========================
+   大将
+========================= */
+
+.chef{
+  position:absolute;
+
+  left:40px;
+  bottom:270px;
+
+  font-size:90px;
+}
+
+/* =========================
+   セリフ
+========================= */
+
+.message{
+  position:absolute;
+
+  left:140px;
+  bottom:360px;
+
+  background:white;
+
+  padding:15px 20px;
+
+  border-radius:18px;
+
+  font-size:22px;
+  font-weight:bold;
+
+  box-shadow:0 4px 0 #ccc;
+}
+
+/* =========================
+   ベルトコンベア
+========================= */
+
+.belt{
+  position:absolute;
+
+  bottom:120px;
+
+  width:100%;
+  height:140px;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #444 0px,
+      #444 40px,
+      #555 40px,
+      #555 80px
+    );
+
+  border-top:12px solid #222;
+  border-bottom:12px solid #222;
+
+  overflow:hidden;
+}
+
+/* =========================
+   寿司
+========================= */
+
+.sushi{
+  position:absolute;
+
+  top:18px;
+
+  width:150px;
+  height:95px;
+
+  animation:float 1s infinite alternate ease-in-out;
+}
+
+.plate{
+  position:absolute;
+
+  bottom:0;
+
+  width:145px;
+  height:38px;
+
+  background:#f8f8f8;
+
+  border-radius:50%;
+
+  border:6px solid #67b7ff;
+
+  box-shadow:0 6px 0 rgba(0,0,0,0.25);
+}
+
+.food{
+  position:absolute;
+
+  left:32px;
+  bottom:5px;
+
+  font-size:52px;
+}
+
+.word{
+  position:absolute;
+
+  left:50%;
+  top:-8px;
+
+  transform:translateX(-50%);
+
+  background:white;
+
+  padding:5px 12px;
+
+  border-radius:999px;
+
+  font-size:16px;
+  font-weight:bold;
+
+  white-space:nowrap;
+
+  box-shadow:0 3px 0 #ddd;
+}
+
+.target{
+  outline:5px solid #ffd43b;
+  border-radius:18px;
+}
+
+/* =========================
+   入力欄
+========================= */
+
+.input-area{
+  position:absolute;
+
+  bottom:30px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  text-align:center;
+}
+
+#typingInput{
+  width:min(430px,80vw);
+
+  padding:16px;
+
+  font-size:28px;
+
+  border:none;
+
+  border-radius:18px;
+
+  text-align:center;
+
+  outline:none;
+
+  box-shadow:0 6px 0 #d39a57;
+}
+
+/* =========================
+   コンボ
+========================= */
+
+.combo{
+  margin-top:10px;
+
+  font-size:26px;
+  font-weight:bold;
+
+  color:#d84315;
+}
+
+/* =========================
+   エフェクト
+========================= */
+
+.effect{
+  position:absolute;
+
+  font-size:34px;
+
+  pointer-events:none;
+
+  animation:pop .8s forwards;
+
+  z-index:20;
+}
+
+/* =========================
+   スタート画面
+========================= */
+
+.start{
+  position:absolute;
+
+  inset:0;
+
+  background:rgba(255,248,231,0.96);
+
+  display:grid;
+  place-items:center;
+
+  z-index:100;
+}
+
+.start-box{
+  background:white;
+
+  padding:40px;
+
+  border-radius:25px;
+
+  text-align:center;
+
+  max-width:520px;
+
+  box-shadow:0 8px 0 #dba45d;
+}
+
+.start-box h2{
+  margin-top:0;
+  font-size:34px;
+}
+
+.start-box button{
+  border:none;
+
+  background:#ff7043;
+
+  color:white;
+
+  padding:16px 35px;
+
+  font-size:24px;
+
+  border-radius:999px;
+
+  cursor:pointer;
+
+  font-weight:bold;
+
+  box-shadow:0 5px 0 #bf360c;
+}
+
+/* =========================
+   アニメ
+========================= */
+
+@keyframes float{
+
+  from{
+    transform:translateY(0px);
+  }
+
+  to{
+    transform:translateY(-5px);
+  }
+}
+
+@keyframes pop{
+
+  0%{
+    opacity:1;
+    transform:translateY(0px) scale(1);
+  }
+
+  100%{
+    opacity:0;
+    transform:translateY(-60px) scale(1.5);
+  }
+}
+
+/* =========================
+   スマホ
+========================= */
+
+@media(max-width:700px){
+
+  .header h1{
+    font-size:26px;
+  }
+
+  .counter{
+    font-size:15px;
+  }
+
+  .chef{
+    font-size:60px;
+    left:15px;
+  }
+
+  .message{
+    left:90px;
+    font-size:15px;
+  }
+
+  .top-ad{
+    width:180px;
+    height:70px;
+
+    font-size:14px;
+
+    top:10px;
+    right:10px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     AdSense
+========================= -->
+
+<script async
+src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXX"
+crossorigin="anonymous">
+</script>
+
+<div class="game">
+
+  <!-- =========================
+       右上広告
+  ========================= -->
+
+  <div class="top-ad">
+
+    <div class="ad-label">
+      スポンサー
+    </div>
+
+    <!-- ここにAdSenseコード -->
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+     crossorigin="anonymous"></script>
+<!-- チェス -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-8398161859137802"
+     data-ad-slot="5599163841"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+  </div>
+
+  <!-- =========================
+       タイトル
+  ========================= -->
+
+  <div class="header">
+
+    <h1>🍣 回転寿司タイピング</h1>
+
+    <div class="info">
+
+      残り時間：
+      <span id="time">60</span>秒
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       スコア
+  ========================= -->
+
+  <div class="counter">
+
+    スコア：
+    <span id="score">0</span><br>
+
+    ミス：
+    <span id="miss">0</span>
+
+  </div>
+
+  <!-- =========================
+       店
+  ========================= -->
+
+  <div class="shop"></div>
+
+  <!-- 大将 -->
+
+  <div class="chef">👨‍🍳</div>
+
+  <!-- セリフ -->
+
+  <div class="message" id="message">
+
+    ヘイ！寿司を打ってくれ！
+
+  </div>
+
+  <!-- ベルト -->
+
+  <div class="belt" id="belt"></div>
+
+  <!-- 入力 -->
+
+  <div class="input-area">
+
+    <input
+      id="typingInput"
+      type="text"
+      autocomplete="off"
+      placeholder="ここに入力"
+    >
+
+    <div class="combo" id="combo"></div>
+
+  </div>
+
+  <!-- スタート -->
+
+  <div class="start" id="startScreen">
+
+    <div class="start-box">
+
+      <h2>🍣 回転寿司タイピング</h2>
+
+      <p>
+        流れてくる寿司をタイピング！
+      </p>
+
+      <p>
+        ネタは100種類以上！
+      </p>
+
+      <button onclick="startGame()">
+
+        ゲーム開始
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+/* =========================
+   要素
+========================= */
+
+const belt =
+  document.getElementById("belt");
+
+const input =
+  document.getElementById("typingInput");
+
+const scoreEl =
+  document.getElementById("score");
+
+const missEl =
+  document.getElementById("miss");
+
+const timeEl =
+  document.getElementById("time");
+
+const comboEl =
+  document.getElementById("combo");
+
+const messageEl =
+  document.getElementById("message");
+
+const startScreen =
+  document.getElementById("startScreen");
+
+/* =========================
+   寿司データ
+========================= */
+
+const sushiWords = [
+
+{word:"maguro", icon:"🍣", point:100},
+{word:"salmon", icon:"🍣", point:100},
+{word:"ebi", icon:"🦐", point:120},
+{word:"ikura", icon:"🍣", point:150},
+{word:"uni", icon:"🍣", point:180},
+
+{word:"tamago", icon:"🥚", point:100},
+{word:"unagi", icon:"🍱", point:160},
+{word:"tako", icon:"🐙", point:120},
+{word:"ika", icon:"🦑", point:120},
+{word:"saba", icon:"🐟", point:110},
+
+{word:"hamachi", icon:"🍣", point:130},
+{word:"hotate", icon:"🦪", point:140},
+{word:"engawa", icon:"🍣", point:150},
+{word:"anago", icon:"🍱", point:150},
+{word:"tai", icon:"🐟", point:130},
+
+{word:"aji", icon:"🐟", point:120},
+{word:"buri", icon:"🐟", point:140},
+{word:"kani", icon:"🦀", point:150},
+{word:"akagai", icon:"🦪", point:140},
+{word:"mirugai", icon:"🦪", point:150},
+
+{word:"kohada", icon:"🐟", point:140},
+{word:"iwashi", icon:"🐟", point:120},
+{word:"kinmedai", icon:"🐟", point:170},
+{word:"nodoguro", icon:"🐟", point:200},
+{word:"shirasu", icon:"🐟", point:120},
+
+{word:"negitoro", icon:"🍣", point:170},
+{word:"tekka", icon:"🍣", point:160},
+{word:"toro", icon:"🍣", point:220},
+{word:"otoro", icon:"🍣", point:260},
+{word:"chutoro", icon:"🍣", point:230}
+
+];
+
+/* =========================
+   状態
+========================= */
+
+let sushis = [];
+
+let score = 0;
+let miss = 0;
+let combo = 0;
+
+let time = 60;
+
+let speed = 2.2;
+
+let spawnTimer;
+let countTimer;
+
+let gameRunning = false;
+
+let lastSpawnX = 0;
+
+/* =========================
+   開始
+========================= */
+
+function startGame(){
+
+  startScreen.style.display = "none";
+
+  score = 0;
+  miss = 0;
+  combo = 0;
+
+  time = 60;
+
+  speed = 2.2;
+
+  lastSpawnX = window.innerWidth;
+
+  sushis = [];
+
+  belt.innerHTML = "";
+
+  scoreEl.textContent = score;
+  missEl.textContent = miss;
+  timeEl.textContent = time;
+
+  comboEl.textContent = "";
+
+  gameRunning = true;
+
+  input.value = "";
+
+  input.focus();
+
+  spawnTimer =
+    setInterval(createSushi,1200);
+
+  countTimer =
+    setInterval(countDown,1000);
+
+  requestAnimationFrame(updateGame);
+}
+
+/* =========================
+   寿司生成
+========================= */
+
+function createSushi(){
+
+  if(!gameRunning) return;
+
+  const data =
+    sushiWords[
+      Math.floor(
+        Math.random()*sushiWords.length
+      )
+    ];
+
+  const sushi =
+    document.createElement("div");
+
+  sushi.className = "sushi";
+
+  /* 間隔 */
+
+  const minGap = 300;
+
+  let spawnX =
+    Math.max(
+      window.innerWidth,
+      lastSpawnX + minGap
+    );
+
+  lastSpawnX = spawnX;
+
+  sushi.style.left = spawnX + "px";
+
+  sushi.innerHTML = `
+    <div class="word">${data.word}</div>
+    <div class="food">${data.icon}</div>
+    <div class="plate"></div>
+  `;
+
+  belt.appendChild(sushi);
+
+  sushis.push({
+    element:sushi,
+    word:data.word,
+    point:data.point,
+    x:spawnX
+  });
+}
+
+/* =========================
+   更新
+========================= */
+
+function updateGame(){
+
+  if(!gameRunning) return;
+
+  for(let i=sushis.length-1;i>=0;i--){
+
+    const sushi = sushis[i];
+
+    sushi.x -= speed;
+
+    sushi.element.style.left =
+      sushi.x + "px";
+
+    if(sushi.x < -180){
+
+      sushi.element.remove();
+
+      sushis.splice(i,1);
+
+      miss++;
+
+      combo = 0;
+
+      missEl.textContent = miss;
+
+      comboEl.textContent = "";
+
+      if(miss >= 10){
+
+        endGame();
+
+        return;
+      }
+    }
+  }
+
+  requestAnimationFrame(updateGame);
+}
+
+/* =========================
+   入力
+========================= */
+
+input.addEventListener("input",()=>{
+
+  if(!gameRunning) return;
+
+  const value =
+    input.value.trim().toLowerCase();
+
+  for(let i=0;i<sushis.length;i++){
+
+    if(value === sushis[i].word){
+
+      hitSushi(i);
+
+      break;
+    }
+  }
+});
+
+/* =========================
+   ヒット
+========================= */
+
+function hitSushi(index){
+
+  const sushi = sushis[index];
+
+  combo++;
+
+  const bonus =
+    combo >= 3
+      ? combo * 20
+      : 0;
+
+  const addScore =
+    sushi.point + bonus;
+
+  score += addScore;
+
+  scoreEl.textContent = score;
+
+  createEffect(
+    sushi.x + 60,
+    180,
+    `+${addScore} 🍣`
+  );
+
+  sushi.element.remove();
+
+  sushis.splice(index,1);
+
+  input.value = "";
+
+  comboEl.textContent =
+    combo >= 2
+      ? `${combo}コンボ！`
+      : "";
+
+  if(score >= 1000) speed = 2.8;
+  if(score >= 3000) speed = 3.5;
+  if(score >= 6000) speed = 4.5;
+}
+
+/* =========================
+   エフェクト
+========================= */
+
+function createEffect(x,y,text){
+
+  const effect =
+    document.createElement("div");
+
+  effect.className = "effect";
+
+  effect.textContent = text;
+
+  effect.style.left = x + "px";
+  effect.style.bottom = y + "px";
+
+  document.body.appendChild(effect);
+
+  setTimeout(()=>{
+
+    effect.remove();
+
+  },800);
+}
+
+/* =========================
+   時間
+========================= */
+
+function countDown(){
+
+  if(!gameRunning) return;
+
+  time--;
+
+  timeEl.textContent = time;
+
+  if(time <= 0){
+
+    endGame();
+  }
+}
+
+/* =========================
+   終了
+========================= */
+
+function endGame(){
+
+  gameRunning = false;
+
+  clearInterval(spawnTimer);
+  clearInterval(countTimer);
+
+  startScreen.style.display = "grid";
+
+  startScreen.innerHTML = `
+
+    <div class="start-box">
+
+      <h2>結果発表 🍣</h2>
+
+      <p>
+
+        スコア：
+        <strong>${score}</strong>
+
+      </p>
+
+      <p>
+
+        ミス：
+        <strong>${miss}</strong>
+
+      </p>
+
+      <button onclick="location.reload()">
+
+        もう一度遊ぶ
+
+      </button>
+
+    </div>
+
+  `;
+}
+
+/* =========================
+   常に入力
+========================= */
+
+document.addEventListener("click",()=>{
+
+  if(gameRunning){
+
+    input.focus();
+  }
+});
+
+/* =========================
+   AdSense
+========================= */
+
+(adsbygoogle =
+  window.adsbygoogle || []).push({});
+
+</script>
+
+</body>
+</html>
